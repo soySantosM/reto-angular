@@ -1,0 +1,221 @@
+<section class="contenedor-listado" (click)="cerrarMenus()">
+  <header class="encabezado-marca">
+    <div class="logo-marca" aria-label="Banco Pichincha">
+      <span class="simbolo-marca" aria-hidden="true">
+        <span class="esquina-marca"></span>
+      </span>
+      <span class="titulo-marca">BANCO<br />PICHINCHA</span>
+    </div>
+  </header>
+
+  <div class="contenedor-contenido">
+    <div class="barra-superior">
+      <label class="contenedor-busqueda" for="buscar-producto">
+        <span class="solo-lectores">Buscar producto financiero</span>
+        <input
+          id="buscar-producto"
+          type="text"
+          class="campo-busqueda"
+          placeholder="Search.."
+          [value]="terminoBusqueda()"
+          (input)="alCambiarBusqueda($any($event.target).value)"
+        />
+      </label>
+
+      <button type="button" class="boton boton-primario" (click)="alHacerClicAgregar()">
+        Agregar
+      </button>
+    </div>
+
+    @if (mensajeExito(); as exito) {
+      <div class="alerta alerta-exito" role="status">
+        <span>{{ exito }}</span>
+        <button
+          type="button"
+          class="boton-cerrar-alerta"
+          aria-label="Cerrar mensaje de éxito"
+          (click)="limpiarExito()"
+        >
+          ×
+        </button>
+      </div>
+    }
+
+    @if (mensajeError(); as error) {
+      <div class="alerta alerta-error" role="alert">
+        <span>{{ error }}</span>
+        <button
+          type="button"
+          class="boton-cerrar-alerta"
+          aria-label="Cerrar mensaje de error"
+          (click)="limpiarError()"
+        >
+          ×
+        </button>
+      </div>
+    }
+
+    <main class="tarjeta-listado">
+      @if (cargando()) {
+        <div class="contenedor-esqueleto" aria-label="Cargando productos">
+          @for (fila of filasEsqueleto; track fila) {
+            <div class="fila-esqueleto"></div>
+          }
+        </div>
+      } @else {
+        <div class="tabla-responsiva">
+          <table class="tabla-productos">
+            <thead>
+              <tr>
+                <th class="columna-logo">Logo</th>
+                <th>Nombre del producto</th>
+                <th>
+                  <span class="encabezado-con-info">
+                    Descripción
+                    <span
+                      class="insignia-info"
+                      title="Descripción general del producto financiero"
+                      aria-label="Información sobre descripción"
+                      >i</span
+                    >
+                  </span>
+                </th>
+                <th>
+                  <span class="encabezado-con-info">
+                    Fecha de liberación
+                    <span
+                      class="insignia-info"
+                      title="Fecha en que el producto se libera a los clientes"
+                      aria-label="Información sobre fecha de liberación"
+                      >i</span
+                    >
+                  </span>
+                </th>
+                <th>
+                  <span class="encabezado-con-info">
+                    Fecha de reestructuración
+                    <span
+                      class="insignia-info"
+                      title="Fecha de revisión o reestructuración de términos y condiciones"
+                      aria-label="Información sobre fecha de reestructuración"
+                      >i</span
+                    >
+                  </span>
+                </th>
+                <th class="columna-acciones">
+                  <span class="solo-lectores">Acciones</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (producto of productosVisibles(); track producto.id) {
+                <tr>
+                  <td class="celda-logo">
+                    @if (!logosConError()[producto.id]) {
+                      <img
+                        [src]="producto.logo"
+                        [alt]="producto.nombre"
+                        class="imagen-producto"
+                        (error)="alFallarLogo(producto.id)"
+                      />
+                    } @else {
+                      <span class="avatar-logo" [title]="producto.nombre">
+                        {{ producto.nombre.slice(0, 2).toUpperCase() }}
+                      </span>
+                    }
+                  </td>
+                  <td>{{ producto.nombre }}</td>
+                  <td class="celda-descripcion">{{ producto.descripcion }}</td>
+                  <td>{{ producto.fechaLiberacion | date: 'dd/MM/yyyy' : 'UTC' }}</td>
+                  <td>{{ producto.fechaLiberacion | date: 'dd/MM/yyyy' : 'UTC' }}</td>
+                  <td class="celda-acciones" (click)="$event.stopPropagation()">
+                    <button
+                      type="button"
+                      class="boton-menu"
+                      [attr.aria-expanded]="menuAbiertoId() === producto.id"
+                      [attr.aria-label]="'Acciones para ' + producto.nombre"
+                      (click)="alternarMenu(producto.id, $event)"
+                    >
+                      ⋮
+                    </button>
+
+                    @if (menuAbiertoId() === producto.id) {
+                      <div class="menu-contextual" role="menu">
+                        <button
+                          type="button"
+                          class="opcion-menu"
+                          role="menuitem"
+                          (click)="alEditarProducto(producto)"
+                        >
+                          Editar
+                        </button>
+                        <button
+                          type="button"
+                          class="opcion-menu opcion-menu--peligro"
+                          role="menuitem"
+                          (click)="abrirModalEliminar(producto)"
+                        >
+                          Eliminar
+                        </button>
+                      </div>
+                    }
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="6" class="estado-vacio">
+                    No se encontraron productos financieros que coincidan con el criterio.
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      <footer class="pie-listado">
+        <div class="contador-resultados" data-testid="contador-resultados">
+          {{ productosVisibles().length }} Resultados
+        </div>
+
+        <label class="control-cantidad" for="selector-cantidad">
+          <span class="solo-lectores">Cantidad de registros a mostrar</span>
+          <select
+            id="selector-cantidad"
+            class="selector-cantidad"
+            [value]="cantidadPorPagina()"
+            (change)="alCambiarCantidad($any($event.target).value)"
+          >
+            @for (opcion of opcionesCantidad; track opcion) {
+              <option [value]="opcion">{{ opcion }}</option>
+            }
+          </select>
+        </label>
+      </footer>
+    </main>
+  </div>
+
+  @if (productoAEliminar(); as seleccionado) {
+    <div
+      class="fondo-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="titulo-modal-eliminar"
+      (click)="cancelarEliminacion()"
+    >
+      <div class="tarjeta-modal" (click)="$event.stopPropagation()">
+        <p id="titulo-modal-eliminar" class="mensaje-modal">
+          ¿Estás seguro de eliminar el producto {{ seleccionado.nombre }}?
+        </p>
+        <div class="acciones-modal">
+          <button type="button" class="boton boton-secundario" (click)="cancelarEliminacion()">
+            Cancelar
+          </button>
+          <button type="button" class="boton boton-primario" (click)="confirmarEliminacion()">
+            Eliminar
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</section>

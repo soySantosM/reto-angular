@@ -1,0 +1,194 @@
+[
+  {
+    "id": "trj-crd-01",
+    "name": "Tarjeta Visa Clásica",
+    "description": "Tarjeta de crédito ideal para compras diarias y cuotas sin intereses en comercios afiliados.",
+    "logo": "https://cdn-icons-png.flaticon.com/512/196/196578.png",
+    "date_release": "2026-12-20",
+    "date_revision": "2027-12-20"
+  },
+  {
+    "id": "trj-crd-02",
+    "name": "Tarjeta Mastercard Gold",
+    "description": "Beneficios exclusivos en viajes, acumulación de millas y seguros de protección de compra.",
+    "logo": "https://cdn-icons-png.flaticon.com/512/196/196561.png",
+    "date_release": "2026-12-22",
+    "date_revision": "2027-12-22"
+  },
+  {
+    "id": "trj-crd-03",
+    "name": "Tarjeta Visa Platinum",
+    "description": "Acceso a salas VIP en aeropuertos, líneas de crédito preferenciales y asistencia global.",
+    "logo": "https://cdn-icons-png.flaticon.com/512/196/196578.png",
+    "date_release": "2026-12-25",
+    "date_revision": "2027-12-25"
+  },
+  {
+    "id": "cta-aho-04",
+    "name": "Cuenta Ahorro Futuro",
+    "description": "Cuenta de ahorros con rendimiento competitivo y disponibilidad inmediata de fondos.",
+    "logo": "https://cdn-icons-png.flaticon.com/512/2830/2830284.png",
+    "date_release": "2026-12-16",
+    "date_revision": "2027-12-16"
+  },
+  {
+    "id": "cta-aho-05",
+    "name": "Cuenta Ahorro Programado",
+    "description": "Plan estructurado de ahorro mensual para metas de vivienda, educación o emprendimiento.",
+    "logo": "https://cdn-icons-png.flaticon.com/512/2830/2830284.png",
+    "date_release": "2026-12-18",
+    "date_revision": "2027-12-18"
+  },
+  {
+    "id": "cta-cte-06",
+    "name": "Cuenta Corriente Empresarial",
+    "description": "Solución financiera para empresas con chequera, transferencias masivas y sobregiro pactado.",
+    "logo": "https://cdn-icons-png.flaticon.com/512/3135/3135706.png",
+    "date_release": "2026-12-19",
+    "date_revision": "2027-12-19"
+  },
+  {
+    "id": "cre-hip-07",
+    "name": "Crédito Hipotecario Vivienda",
+    "description": "Financiamiento a largo plazo con tasas competitivas para adquisición de vivienda nueva o usada.",
+    "logo": "https://cdn-icons-png.flaticon.com/512/609/609803.png",
+    "date_release": "2026-12-21",
+    "date_revision": "2027-12-21"
+  },
+  {
+    "id": "cre-veh-08",
+    "name": "Crédito Vehicular Smart",
+    "description": "Financiamiento ágil para vehículos livianos con plazos flexibles y aprobación rápida.",
+    "logo": "https://cdn-icons-png.flaticon.com/512/741/741407.png",
+    "date_release": "2026-12-23",
+    "date_revision": "2027-12-23"
+  },
+  {
+    "id": "cre-per-09",
+    "name": "Crédito de Consumo Rápido",
+    "description": "Liquidez inmediata para proyectos personales, salud o consolidación de deudas.",
+    "logo": "https://cdn-icons-png.flaticon.com/512/2489/2489756.png",
+    "date_release": "2026-12-24",
+    "date_revision": "2027-12-24"
+  },
+  {
+    "id": "inv-dpf-10",
+    "name": "Depósito a Plazo Fijo 90",
+    "description": "Inversión a 90 días con tasa de interés fija garantizada desde el primer día.",
+    "logo": "https://cdn-icons-png.flaticon.com/512/2910/2910791.png",
+    "date_release": "2026-12-26",
+    "date_revision": "2027-12-26"
+  },
+  {
+    "id": "inv-dpf-11",
+    "name": "Depósito a Plazo Fijo 180",
+    "description": "Alternativa de inversión a 6 meses con rentabilidad atractiva y capital protegido.",
+    "logo": "https://cdn-icons-png.flaticon.com/512/2910/2910791.png",
+    "date_release": "2026-12-27",
+    "date_revision": "2027-12-27"
+  },
+  {
+    "id": "inv-dpf-12",
+    "name": "Depósito a Plazo Fijo 360",
+    "description": "Inversión anual con alta rentabilidad y pago de intereses periódico o al vencimiento.",
+    "logo": "https://cdn-icons-png.flaticon.com/512/2910/2910791.png",
+    "date_release": "2026-12-28",
+    "date_revision": "2027-12-28"
+  },
+  {
+    "id": "trj-deb-13",
+    "name": "Tarjeta Débito Jóvenes",
+    "description": "Tarjeta de débito sin costo de mantenimiento para compras en línea y retiros en cajeros.",
+    "logo": "https://cdn-icons-png.flaticon.com/512/633/633611.png",
+    "date_release": "2026-12-29",
+    "date_revision": "2027-12-29"
+  },
+  {
+    "id": "seg-vid-14",
+    "name": "Seguro de Vida Protegida",
+    "description": "Respaldo financiero para tu familia ante imprevistos con coberturas adaptables.",
+    "logo": "https://cdn-icons-png.flaticon.com/512/2991/2991148.png",
+    "date_release": "2026-12-30",
+    "date_revision": "2027-12-30"
+  },
+  {
+    "id": "seg-veh-15",
+    "name": "Seguro Todo Riesgo Auto",
+    "description": "Cobertura integral contra robo, colisión, daños a terceros y asistencia vial 24/7.",
+    "logo": "https://cdn-icons-png.flaticon.com/512/3202/3202926.png",
+    "date_release": "2026-12-31",
+    "date_revision": "2027-12-31"
+  },
+  {
+    "id": "cre-pym-16",
+    "name": "Crédito Capital de Trabajo",
+    "description": "Impulso financiero para pequeñas y medianas empresas en compra de inventario y expansión.",
+    "logo": "https://cdn-icons-png.flaticon.com/512/1570/1570887.png",
+    "date_release": "2027-01-02",
+    "date_revision": "2028-01-02"
+  },
+  {
+    "id": "trj-crd-17",
+    "name": "Tarjeta Visa Black",
+    "description": "Experiencia premium con concierge personal, beneficios internacionales y mayor cupo.",
+    "logo": "https://cdn-icons-png.flaticon.com/512/196/196578.png",
+    "date_release": "2027-01-04",
+    "date_revision": "2028-01-04"
+  },
+  {
+    "id": "cta-aho-18",
+    "name": "Cuenta Ahorro Meta Viaje",
+    "description": "Separa fondos automáticamente cada mes y acumula saldo para tus próximas vacaciones.",
+    "logo": "https://cdn-icons-png.flaticon.com/512/2830/2830284.png",
+    "date_release": "2027-01-06",
+    "date_revision": "2028-01-06"
+  },
+  {
+    "id": "cre-edu-19",
+    "name": "Crédito Educativo Superior",
+    "description": "Financiamiento para estudios de pregrado, posgrado o certificaciones profesionales.",
+    "logo": "https://cdn-icons-png.flaticon.com/512/2232/2232688.png",
+    "date_release": "2027-01-08",
+    "date_revision": "2028-01-08"
+  },
+  {
+    "id": "seg-hog-20",
+    "name": "Seguro Hogar Seguro",
+    "description": "Protección para tu vivienda y bienes contenidos frente a incendios, daños y eventos cubiertos.",
+    "logo": "https://cdn-icons-png.flaticon.com/512/619/619034.png",
+    "date_release": "2027-01-10",
+    "date_revision": "2028-01-10"
+  },
+  {
+    "id": "trj-crd-21",
+    "name": "Tarjeta Mastercard Estándar",
+    "description": "Respaldo práctico para pagos cotidianos, suscripciones digitales y compras en cuotas.",
+    "logo": "https://cdn-icons-png.flaticon.com/512/196/196561.png",
+    "date_release": "2027-01-12",
+    "date_revision": "2028-01-12"
+  },
+  {
+    "id": "cta-cte-22",
+    "name": "Cuenta Corriente Clásica",
+    "description": "Administración ágil de flujos personales o profesionales con banca digital integrada.",
+    "logo": "https://cdn-icons-png.flaticon.com/512/3135/3135706.png",
+    "date_release": "2027-01-14",
+    "date_revision": "2028-01-14"
+  },
+  {
+    "id": "cre-mic-23",
+    "name": "Microcrédito Emprendedor",
+    "description": "Apoyo financiero accesible para nuevos negocios y trabajadores independientes.",
+    "logo": "https://cdn-icons-png.flaticon.com/512/3135/3135673.png",
+    "date_release": "2027-01-16",
+    "date_revision": "2028-01-16"
+  },
+  {
+    "id": "seg-sal-24",
+    "name": "Asistencia Médica Integral",
+    "description": "Acceso a consultas médicas, exámenes de laboratorio y orientación preventiva.",
+    "logo": "https://cdn-icons-png.flaticon.com/512/2966/2966327.png",
+    "date_release": "2027-01-18",
+    "date_revision": "2028-01-18"
+  }
+]

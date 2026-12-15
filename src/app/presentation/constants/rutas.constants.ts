@@ -1,5 +1,5 @@
 export const RUTAS_APLICACION = {
   RAIZ: '',
   REGISTRO_PRODUCTO: 'registro-producto',
-  COMODIN: '**',
+  LISTADO_PRODUCTO: 'listado-producto',
 } as const;
