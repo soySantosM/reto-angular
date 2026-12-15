@@ -1,0 +1,144 @@
+<div class="contenedor-pagina">
+  <header class="encabezado">
+    <div class="encabezado__marca">
+      <span class="encabezado__icono" aria-hidden="true"></span>
+      <span class="encabezado__titulo">{{ 'ENCABEZADO.TITULO_BANCO' | translate }}</span>
+    </div>
+  </header>
+
+  <main class="contenedor-principal">
+    <section class="tarjeta-formulario" aria-labelledby="titulo-formulario">
+      <h1 id="titulo-formulario" class="tarjeta-formulario__titulo">
+        {{ 'FORMULARIO_PRODUCTO.TITULO' | translate }}
+      </h1>
+      <hr class="tarjeta-formulario__divisor" />
+
+      <form class="formulario-producto" [formGroup]="formulario" (ngSubmit)="alEnviar()" novalidate>
+        <div class="formulario-producto__cuadricula">
+          <!-- ID -->
+          <div class="campo-formulario">
+            <label for="producto-id" class="campo-formulario__etiqueta">
+              {{ 'FORMULARIO_PRODUCTO.ETIQUETAS.ID' | translate }}
+            </label>
+            <input
+              id="producto-id"
+              type="text"
+              formControlName="id"
+              class="campo-formulario__entrada"
+              [class.campo-formulario__entrada--error]="tieneError('id')"
+            />
+            @if (tieneError('id')) {
+              <span class="campo-formulario__error" role="alert">
+                {{ obtenerMensajeError('id') | translate }}
+              </span>
+            }
+          </div>
+
+          <!-- Nombre -->
+          <div class="campo-formulario">
+            <label for="producto-nombre" class="campo-formulario__etiqueta">
+              {{ 'FORMULARIO_PRODUCTO.ETIQUETAS.NOMBRE' | translate }}
+            </label>
+            <input
+              id="producto-nombre"
+              type="text"
+              formControlName="nombre"
+              class="campo-formulario__entrada"
+              [class.campo-formulario__entrada--error]="tieneError('nombre')"
+              [placeholder]="'FORMULARIO_PRODUCTO.MARCADORES.NOMBRE' | translate"
+            />
+            @if (tieneError('nombre')) {
+              <span class="campo-formulario__error" role="alert">
+                {{ obtenerMensajeError('nombre') | translate }}
+              </span>
+            }
+          </div>
+
+          <!-- Descripción -->
+          <div class="campo-formulario">
+            <label for="producto-descripcion" class="campo-formulario__etiqueta">
+              {{ 'FORMULARIO_PRODUCTO.ETIQUETAS.DESCRIPCION' | translate }}
+            </label>
+            <input
+              id="producto-descripcion"
+              type="text"
+              formControlName="descripcion"
+              class="campo-formulario__entrada"
+              [class.campo-formulario__entrada--error]="tieneError('descripcion')"
+            />
+            @if (tieneError('descripcion')) {
+              <span class="campo-formulario__error" role="alert">
+                {{ obtenerMensajeError('descripcion') | translate }}
+              </span>
+            }
+          </div>
+
+          <!-- Logo -->
+          <div class="campo-formulario">
+            <label for="producto-logo" class="campo-formulario__etiqueta">
+              {{ 'FORMULARIO_PRODUCTO.ETIQUETAS.LOGO' | translate }}
+            </label>
+            <input
+              id="producto-logo"
+              type="text"
+              formControlName="logo"
+              class="campo-formulario__entrada"
+              [class.campo-formulario__entrada--error]="tieneError('logo')"
+            />
+            @if (tieneError('logo')) {
+              <span class="campo-formulario__error" role="alert">
+                {{ obtenerMensajeError('logo') | translate }}
+              </span>
+            }
+          </div>
+
+          <!-- Fecha Liberación -->
+          <div class="campo-formulario">
+            <label for="producto-liberacion" class="campo-formulario__etiqueta">
+              {{ 'FORMULARIO_PRODUCTO.ETIQUETAS.FECHA_LIBERACION' | translate }}
+            </label>
+            <input
+              id="producto-liberacion"
+              type="date"
+              formControlName="fechaLiberacion"
+              class="campo-formulario__entrada"
+              [class.campo-formulario__entrada--error]="tieneError('fechaLiberacion')"
+            />
+            @if (tieneError('fechaLiberacion')) {
+              <span class="campo-formulario__error" role="alert">
+                {{ obtenerMensajeError('fechaLiberacion') | translate }}
+              </span>
+            }
+          </div>
+
+          <!-- Fecha Revisión -->
+          <div class="campo-formulario">
+            <label
+              for="producto-revision"
+              class="campo-formulario__etiqueta campo-formulario__etiqueta--deshabilitada"
+            >
+              {{ 'FORMULARIO_PRODUCTO.ETIQUETAS.FECHA_REVISION' | translate }}
+            </label>
+            <input
+              id="producto-revision"
+              type="date"
+              formControlName="fechaRevision"
+              [value]="fechaRevisionCalculada()"
+              class="campo-formulario__entrada campo-formulario__entrada--deshabilitada"
+            />
+          </div>
+        </div>
+
+        <!-- Botones de Acción -->
+        <div class="formulario-producto__acciones">
+          <button type="button" class="boton boton--secundario" (click)="alReiniciar()">
+            {{ 'FORMULARIO_PRODUCTO.BOTONES.REINICIAR' | translate }}
+          </button>
+          <button type="submit" class="boton boton--primario" [disabled]="formulario.invalid">
+            {{ 'FORMULARIO_PRODUCTO.BOTONES.ENVIAR' | translate }}
+          </button>
+        </div>
+      </form>
+    </section>
+  </main>
+</div>

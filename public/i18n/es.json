@@ -1,0 +1,31 @@
+{
+  "ENCABEZADO": {
+    "TITULO_BANCO": "BANCO\nPICHINCHA"
+  },
+  "FORMULARIO_PRODUCTO": {
+    "TITULO": "Formulario de Registro",
+    "ETIQUETAS": {
+      "ID": "ID",
+      "NOMBRE": "Nombre",
+      "DESCRIPCION": "Descripción",
+      "LOGO": "Logo",
+      "FECHA_LIBERACION": "Fecha Liberación",
+      "FECHA_REVISION": "Fecha Revisión"
+    },
+    "MARCADORES": {
+      "NOMBRE": "Tarjeta Crédito"
+    },
+    "BOTONES": {
+      "REINICIAR": "Reiniciar",
+      "ENVIAR": "Enviar"
+    },
+    "ERRORES": {
+      "ID_REQUERIDO": "ID es requerido!",
+      "ID_INVALIDO": "ID no válido!",
+      "CAMPO_REQUERIDO": "Este campo es requerido!",
+      "LONGITUD_NOMBRE": "El nombre debe tener entre 5 y 100 caracteres!",
+      "LONGITUD_DESCRIPCION": "La descripción debe tener entre 10 y 200 caracteres!",
+      "FECHA_INVALIDA": "La fecha debe ser igual o mayor a la fecha actual!"
+    }
+  }
+}

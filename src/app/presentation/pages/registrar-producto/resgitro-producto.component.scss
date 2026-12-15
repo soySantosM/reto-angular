@@ -1,0 +1,211 @@
+:host {
+  --fondo-pagina: #f4f6f9;
+  --fondo-tarjeta: #ffffff;
+  --fondo-deshabilitado: #f6f6f6;
+  --color-azul-marino: #0f265c;
+  --color-amarillo: #ffdd00;
+  --color-amarillo-hover: #f5d400;
+  --color-amarillo-deshabilitado: #fff59d;
+  --color-boton-secundario: #eaecf0;
+  --color-boton-secundario-hover: #dfe3ea;
+  --color-borde: #8c8c8c;
+  --color-borde-deshabilitado: #e0e0e0;
+  --color-error: #d32f2f;
+  --color-texto: #2c2c30;
+  --color-texto-apagado: #9e9e9e;
+
+  display: block;
+  min-height: 100vh;
+  background-color: var(--fondo-pagina);
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  color: var(--color-texto);
+}
+
+.encabezado {
+  background-color: var(--fondo-tarjeta);
+  padding: 1.25rem 1rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  &__marca {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  &__icono {
+    width: 28px;
+    height: 28px;
+    background-color: var(--color-amarillo);
+    border-radius: 4px;
+    position: relative;
+    display: inline-block;
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 10px;
+      height: 10px;
+      border-top: 3px solid var(--color-azul-marino);
+      border-right: 3px solid var(--color-azul-marino);
+    }
+  }
+
+  &__titulo {
+    font-weight: 800;
+    font-size: 0.95rem;
+    line-height: 1.05;
+    letter-spacing: 0.5px;
+    color: var(--color-azul-marino);
+  }
+}
+
+.contenedor-principal {
+  padding: 2.5rem 1rem;
+  display: flex;
+  justify-content: center;
+}
+
+.tarjeta-formulario {
+  width: 100%;
+  max-width: 720px;
+  background-color: var(--fondo-tarjeta);
+  border-radius: 4px;
+  padding: 2rem 0 2.5rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+
+  &__titulo {
+    margin: 0 0 1.25rem;
+    text-align: center;
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: #1f1f24;
+  }
+
+  &__divisor {
+    border: none;
+    border-top: 1px solid #9e9e9e;
+    margin: 0 0 2rem;
+  }
+}
+
+.formulario-producto {
+  padding: 0 2.5rem;
+
+  &__cuadricula {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    column-gap: 1.75rem;
+    row-gap: 1.35rem;
+
+    @media (max-width: 640px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__acciones {
+    margin-top: 2.75rem;
+    display: flex;
+    justify-content: center;
+    gap: 2.5rem;
+  }
+}
+
+.campo-formulario {
+  display: flex;
+  flex-direction: column;
+
+  &__etiqueta {
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 0.45rem;
+    color: var(--color-texto);
+
+    &--deshabilitada {
+      color: var(--color-texto-apagado);
+    }
+  }
+
+  &__entrada {
+    height: 44px;
+    padding: 0 0.85rem;
+    font-size: 0.9rem;
+    color: var(--color-texto);
+    background-color: var(--fondo-tarjeta);
+    border: 1px solid var(--color-borde);
+    border-radius: 5px;
+    outline: none;
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+
+    &:focus {
+      border-color: var(--color-azul-marino);
+      box-shadow: 0 0 0 2px rgba(15, 38, 92, 0.12);
+    }
+
+    &--error {
+      border-color: var(--color-error);
+
+      &:focus {
+        border-color: var(--color-error);
+        box-shadow: 0 0 0 2px rgba(211, 47, 47, 0.15);
+      }
+    }
+
+    &--deshabilitada {
+      background-color: var(--fondo-deshabilitado);
+      border-color: var(--color-borde-deshabilitado);
+      color: var(--color-texto-apagado);
+      cursor: not-allowed;
+    }
+  }
+
+  &__error {
+    margin-top: 0.35rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--color-error);
+  }
+}
+
+.boton {
+  min-width: 110px;
+  height: 46px;
+  padding: 0 1.5rem;
+  border: none;
+  border-radius: 5px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    opacity 0.2s ease;
+
+  &--secundario {
+    background-color: var(--color-boton-secundario);
+    color: var(--color-azul-marino);
+
+    &:hover {
+      background-color: var(--color-boton-secundario-hover);
+    }
+  }
+
+  &--primario {
+    background-color: var(--color-amarillo);
+    color: var(--color-azul-marino);
+
+    &:hover:not(:disabled) {
+      background-color: var(--color-amarillo-hover);
+    }
+
+    &:disabled {
+      background-color: var(--color-amarillo-deshabilitado);
+      color: #a89f54;
+      cursor: not-allowed;
+    }
+  }
+}
