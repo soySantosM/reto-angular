@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 import textosEs from '../../../../public/i18n/es.json';
-import { DiccionarioEs } from '../constants/diccionario-es.interface';
+import { DiccionarioEs } from '../interfaces/diccionario-es.interface';
 
 @Injectable({
   providedIn: 'root',

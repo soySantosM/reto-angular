@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, effect, inject } from '@angular/core';
 import {
   AbstractControl,
   FormBuilder,
@@ -8,12 +8,14 @@ import {
   Validators,
 } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
-import {
-  CLAVES_ERROR_FORMULARIO,
-  REGLAS_VALIDACION_PRODUCTO,
-} from '../../constants/mensajesFormulario.constants';
+import { REGLAS_VALIDACION_PRODUCTO } from '../../constants/validacion-producto';
+
 import { DiccionarioService } from '../../services/diccionario.service';
 import { TranslatePipe } from '../../utils/translate.pipe';
+import {
+  CampoProducto,
+  mensajesErrorProducto,
+} from '../../constants/mensajes-error-formulario.const';
 
 @Component({
   selector: 'app-pagina-registro-producto',
@@ -61,21 +63,14 @@ export class PaginaRegistroProductoComponent {
       nonNullable: true,
       validators: [Validators.required, this.validadorFechaHoyOFutura()],
     }),
-    fechaRevision: this.fb.control(
-      { value: '', disabled: true },
-      {
-        nonNullable: true,
-      },
-    ),
+    fechaRevision: this.fb.control({ value: '', disabled: true }, { nonNullable: true }),
   });
 
-  // Convertimos el valor de fechaLiberacion a Signal para calcular fechaRevision con computed()
   private readonly valorFechaLiberacion = toSignal(
     this.formulario.controls.fechaLiberacion.valueChanges,
     { initialValue: '' },
   );
 
-  // Cálculo automático: Fecha Revisión = Fecha Liberación + 1 año exacto
   public readonly fechaRevisionCalculada = computed<string>(() => {
     const liberacion = this.valorFechaLiberacion();
     if (!liberacion) return '';
@@ -83,60 +78,51 @@ export class PaginaRegistroProductoComponent {
     const [anio, mes, dia] = liberacion.split('-').map(Number);
     if (!anio || !mes || !dia) return '';
 
-    const siguienteAnio = anio + 1;
     const mesFormateado = String(mes).padStart(2, '0');
     const diaFormateado = String(dia).padStart(2, '0');
-    const fechaCalculada = `${siguienteAnio}-${mesFormateado}-${diaFormateado}`;
-
-    this.formulario.controls.fechaRevision.setValue(fechaCalculada, { emitEvent: false });
-    return fechaCalculada;
+    return `${anio + 1}-${mesFormateado}-${diaFormateado}`;
   });
 
-  public tieneError(nombreControl: keyof typeof this.formulario.controls): boolean {
+  constructor() {
+    effect(() => {
+      const fechaCalculada = this.fechaRevisionCalculada();
+      this.formulario.controls.fechaRevision.setValue(fechaCalculada, {
+        emitEvent: false,
+      });
+    });
+  }
+
+  /**
+   * Retorna el diccionario de mensajes traducidos por código de error para el campo indicado.
+   */
+  public obtenerMensajesPorCampo(campo: CampoProducto): ValidationErrors {
+    const clavesPorError = mensajesErrorProducto(campo);
+    const traducidos: ValidationErrors = {};
+
+    for (const [claveError, claveTraduccion] of Object.entries(clavesPorError)) {
+      if (typeof claveTraduccion === 'string') {
+        traducidos[claveError] = this.diccionarioService.obtenerTexto(claveTraduccion);
+      }
+    }
+
+    return traducidos;
+  }
+
+  public tieneError(nombreControl: CampoProducto): boolean {
     const control = this.formulario.controls[nombreControl];
     return Boolean(control.invalid && (control.touched || control.dirty));
   }
 
-  public obtenerMensajeError(nombreControl: keyof typeof this.formulario.controls): string {
+  public obtenerMensajeError(nombreControl: CampoProducto): string {
     const control = this.formulario.controls[nombreControl];
-
     if (!control.errors) return '';
 
-    if (control.hasError('required')) {
-      const claveRequerido =
-        nombreControl === 'id'
-          ? CLAVES_ERROR_FORMULARIO.ID_REQUERIDO
-          : CLAVES_ERROR_FORMULARIO.CAMPO_REQUERIDO;
+    const mensajesTraducidos = this.obtenerMensajesPorCampo(nombreControl);
+    const codigoErrorActivo = Object.keys(control.errors).find(
+      (codigo) => codigo in mensajesTraducidos,
+    );
 
-      return this.diccionarioService.obtenerTexto(claveRequerido);
-    }
-
-    if (
-      nombreControl === 'id' &&
-      (control.hasError('minlength') || control.hasError('maxlength'))
-    ) {
-      return this.diccionarioService.obtenerTexto(CLAVES_ERROR_FORMULARIO.ID_INVALIDO);
-    }
-
-    if (
-      nombreControl === 'nombre' &&
-      (control.hasError('minlength') || control.hasError('maxlength'))
-    ) {
-      return this.diccionarioService.obtenerTexto(CLAVES_ERROR_FORMULARIO.LONGITUD_NOMBRE);
-    }
-
-    if (
-      nombreControl === 'descripcion' &&
-      (control.hasError('minlength') || control.hasError('maxlength'))
-    ) {
-      return this.diccionarioService.obtenerTexto(CLAVES_ERROR_FORMULARIO.LONGITUD_DESCRIPCION);
-    }
-
-    if (control.hasError('fechaInvalida')) {
-      return this.diccionarioService.obtenerTexto(CLAVES_ERROR_FORMULARIO.FECHA_INVALIDA);
-    }
-
-    return '';
+    return codigoErrorActivo ? String(mensajesTraducidos[codigoErrorActivo]) : '';
   }
 
   public alReiniciar(): void {
@@ -149,7 +135,6 @@ export class PaginaRegistroProductoComponent {
     if (this.formulario.invalid) return;
 
     const datosProducto = this.formulario.getRawValue();
-    // Aquí conectaremos el Interactor / Caso de Uso en el siguiente paso
     console.log('Datos listos para la capa Application:', datosProducto);
   }
 
