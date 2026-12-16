@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 import { FuenteDatosProductos } from '../../interfaces/lista-productos.interface';
 import { InteractorProductos } from '@application/interfaces/interactor-productos.interface';
 import { ProductoFinanciero } from '@domain/models/productoFinanciero.model';
@@ -71,7 +72,18 @@ export class ListadoProductosComponent implements OnInit {
   );
 
   ngOnInit(): void {
+    this.recuperarMensajeDeNavegacion();
     void this.cargarProductos();
+  }
+
+  private recuperarMensajeDeNavegacion(): void {
+    const estado = history.state as { mensajeOperacion?: string } | undefined;
+    if (!estado?.mensajeOperacion) {
+      return;
+    }
+
+    this.mensajeExito.set(estado.mensajeOperacion);
+    history.replaceState({}, '');
   }
 
   async cargarProductos(): Promise<void> {
@@ -153,15 +165,16 @@ export class ListadoProductosComponent implements OnInit {
 
     this.mensajeError.set(null);
     const fuente = this.fuenteDatos();
+    const interactor = this.interactorProductos;
+
+    const eliminarDesdeFuente = fuente?.eliminarProducto
+      ? async (id: string) => await fuente.eliminarProducto!(id)
+      : interactor
+        ? async (id: string) => firstValueFrom(interactor.eliminarProducto(id))
+        : undefined;
 
     const eliminado = await this.repositorioProductos
-      .eliminarProductoSeguro(
-        objetivo.id,
-        objetivo.nombre,
-        fuente?.eliminarProducto
-          ? async (id: string) => await fuente.eliminarProducto!(id)
-          : undefined,
-      )
+      .eliminarProductoSeguro(objetivo.id, objetivo.nombre, eliminarDesdeFuente)
       .then(() => true)
       .catch((error: unknown) => {
         this.mensajeError.set(

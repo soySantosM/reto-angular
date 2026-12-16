@@ -10,3 +10,8 @@ export interface ProductoFinancieroDto {
 export interface RespuestaListaProductosDto {
   data: ProductoFinancieroDto[];
 }
+
+export interface RespuestaCrearProductoDto {
+  message: string;
+  data: ProductoFinancieroDto;
+}

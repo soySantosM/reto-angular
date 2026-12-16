@@ -18,4 +18,15 @@ export class ProductoFinancieroMapper {
   aListaDominio(dtos: ProductoFinancieroDto[]): ProductoFinanciero[] {
     return Array.isArray(dtos) ? dtos.map((dto) => this.aDominio(dto)) : [];
   }
+
+  aDto(producto: ProductoFinanciero): ProductoFinancieroDto {
+    return {
+      id: producto.id,
+      name: producto.nombre,
+      description: producto.descripcion,
+      logo: producto.logo,
+      date_release: producto.fechaLiberacion,
+      date_revision: producto.fechaRevision,
+    };
+  }
 }

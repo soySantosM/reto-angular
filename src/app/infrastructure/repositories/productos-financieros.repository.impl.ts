@@ -35,6 +35,59 @@ export class ProductosFinancierosRepositoryImpl extends RepositorioProductos {
     );
   }
 
+  override crearProducto(producto: ProductoFinanciero): Observable<ProductoFinanciero> {
+    const dto = this.mapeador.aDto(producto);
+
+    return this.adaptador.crearProducto(dto).pipe(
+      map((dtoCreado) => this.mapeador.aDominio(dtoCreado)),
+      catchError((error: unknown) =>
+        throwError(
+          () =>
+            new ErrorRepositorioProductos(
+              this.extraerMensajeServidor(error, 'No se pudo registrar el producto. Intenta nuevamente.'),
+              error,
+            ),
+        ),
+      ),
+    );
+  }
+
+  override actualizarProducto(producto: ProductoFinanciero): Observable<ProductoFinanciero> {
+    const dto = this.mapeador.aDto(producto);
+
+    return this.adaptador.actualizarProducto(producto.id, dto).pipe(
+      map((dtoActualizado) => this.mapeador.aDominio(dtoActualizado)),
+      catchError((error: unknown) =>
+        throwError(
+          () =>
+            new ErrorRepositorioProductos(
+              this.extraerMensajeServidor(error, 'No se pudo actualizar el producto. Intenta nuevamente.'),
+              error,
+            ),
+        ),
+      ),
+    );
+  }
+
+  override eliminarProducto(id: string): Observable<void> {
+    return this.adaptador.eliminarProducto(id).pipe(
+      catchError((error: unknown) =>
+        throwError(
+          () =>
+            new ErrorRepositorioProductos(
+              this.extraerMensajeServidor(error, 'No se pudo eliminar el producto. Intenta nuevamente.'),
+              error,
+            ),
+        ),
+      ),
+    );
+  }
+
+  private extraerMensajeServidor(error: unknown, mensajePorDefecto: string): string {
+    const mensajeServidor = (error as { error?: { message?: string } })?.error?.message;
+    return mensajeServidor ?? mensajePorDefecto;
+  }
+
   async cargarListado(
     obtenerDesdeFuente?: () => ProductoFinanciero[] | Promise<ProductoFinanciero[]>,
     obtenerDesdeInteractor?: () => Observable<ProductoFinanciero[]>,

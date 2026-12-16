@@ -170,27 +170,27 @@
           </table>
         </div>
       }
-
-      <footer class="pie-listado">
-        <div class="contador-resultados" data-testid="contador-resultados">
-          {{ productosVisibles().length }} Resultados
-        </div>
-
-        <label class="control-cantidad" for="selector-cantidad">
-          <span class="solo-lectores">Cantidad de registros a mostrar</span>
-          <select
-            id="selector-cantidad"
-            class="selector-cantidad"
-            [value]="cantidadPorPagina()"
-            (change)="alCambiarCantidad($any($event.target).value)"
-          >
-            @for (opcion of opcionesCantidad; track opcion) {
-              <option [value]="opcion">{{ opcion }}</option>
-            }
-          </select>
-        </label>
-      </footer>
     </main>
+
+    <footer class="pie-listado">
+      <div class="contador-resultados" data-testid="contador-resultados">
+        {{ productosVisibles().length }} Resultados
+      </div>
+
+      <label class="control-cantidad" for="selector-cantidad">
+        <span class="solo-lectores">Cantidad de registros a mostrar</span>
+        <select
+          id="selector-cantidad"
+          class="selector-cantidad"
+          [value]="cantidadPorPagina()"
+          (change)="alCambiarCantidad($any($event.target).value)"
+        >
+          @for (opcion of opcionesCantidad; track opcion) {
+            <option [value]="opcion">{{ opcion }}</option>
+          }
+        </select>
+      </label>
+    </footer>
   </div>
 
   @if (productoAEliminar(); as seleccionado) {

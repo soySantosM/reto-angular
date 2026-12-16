@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import {
   AbstractControl,
   FormBuilder,
@@ -8,6 +8,8 @@ import {
   Validators,
 } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
+import { finalize } from 'rxjs';
 import { REGLAS_VALIDACION_PRODUCTO } from '../../constants/validacion-producto';
 
 import { DiccionarioService } from '../../services/diccionario.service';
@@ -16,6 +18,9 @@ import {
   CampoProducto,
   mensajesErrorProducto,
 } from '../../constants/mensajes-error-formulario.const';
+import { InteractorProductos } from '@application/interfaces/interactor-productos.interface';
+import { ProductoFinanciero } from '@domain/models/productoFinanciero.model';
+import { ErrorRepositorioProductos } from '@infrastructure/repositories/productos-financieros.repository.impl';
 
 @Component({
   selector: 'app-pagina-registro-producto',
@@ -27,8 +32,15 @@ import {
 export class PaginaRegistroProductoComponent {
   private readonly fb = inject(FormBuilder);
   private readonly diccionarioService = inject(DiccionarioService);
+  private readonly interactorProductos = inject(InteractorProductos);
+  private readonly router = inject(Router);
+  private readonly ruta = inject(ActivatedRoute);
 
   public readonly diccionario = this.diccionarioService.textos;
+
+  public readonly enviando = signal<boolean>(false);
+  public readonly idEdicion = signal<string | null>(this.ruta.snapshot.paramMap.get('id'));
+  public readonly enEdicion = computed<boolean>(() => this.idEdicion() !== null);
 
   public readonly formulario = this.fb.group({
     id: this.fb.control('', {
@@ -90,6 +102,14 @@ export class PaginaRegistroProductoComponent {
         emitEvent: false,
       });
     });
+
+    if (this.enEdicion()) {
+      const estado = history.state as { producto?: ProductoFinanciero } | undefined;
+      if (estado?.producto) {
+        this.formulario.patchValue(estado.producto);
+      }
+      this.formulario.controls.id.disable();
+    }
   }
 
   /**
@@ -117,6 +137,10 @@ export class PaginaRegistroProductoComponent {
     const control = this.formulario.controls[nombreControl];
     if (!control.errors) return '';
 
+    if (typeof control.errors['servidor'] === 'string') {
+      return control.errors['servidor'];
+    }
+
     const mensajesTraducidos = this.obtenerMensajesPorCampo(nombreControl);
     const codigoErrorActivo = Object.keys(control.errors).find(
       (codigo) => codigo in mensajesTraducidos,
@@ -132,10 +156,38 @@ export class PaginaRegistroProductoComponent {
   public alEnviar(): void {
     this.formulario.markAllAsTouched();
 
-    if (this.formulario.invalid) return;
+    if (this.formulario.invalid || this.enviando()) return;
 
-    const datosProducto = this.formulario.getRawValue();
-    console.log('Datos listos para la capa Application:', datosProducto);
+    this.enviando.set(true);
+
+    const producto: ProductoFinanciero = this.formulario.getRawValue();
+    const enEdicion = this.enEdicion();
+
+    const operacion$ = enEdicion
+      ? this.interactorProductos.actualizarProducto(producto)
+      : this.interactorProductos.crearProducto(producto);
+
+    operacion$.pipe(finalize(() => this.enviando.set(false))).subscribe({
+      next: () => {
+        const mensajeOperacion = enEdicion
+          ? `Producto "${producto.nombre}" actualizado correctamente.`
+          : `Producto "${producto.nombre}" registrado correctamente.`;
+        void this.router.navigate(['/productos'], { state: { mensajeOperacion } });
+      },
+      error: (error: unknown) => {
+        const mensaje =
+          error instanceof ErrorRepositorioProductos
+            ? error.message
+            : `No se pudo ${enEdicion ? 'actualizar' : 'registrar'} el producto. Intenta nuevamente.`;
+
+        const controlObjetivo = enEdicion
+          ? this.formulario.controls.nombre
+          : this.formulario.controls.id;
+
+        controlObjetivo.setErrors({ ...controlObjetivo.errors, servidor: mensaje });
+        controlObjetivo.markAsTouched();
+      },
+    });
   }
 
   private validadorFechaHoyOFutura(): ValidatorFn {

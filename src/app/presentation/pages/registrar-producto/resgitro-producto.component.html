@@ -26,6 +26,7 @@
               formControlName="id"
               class="campo-formulario__entrada"
               [class.campo-formulario__entrada--error]="tieneError('id')"
+              [class.campo-formulario__entrada--deshabilitada]="enEdicion()"
             />
             @if (tieneError('id')) {
               <span class="campo-formulario__error" role="alert">
@@ -131,11 +132,16 @@
 
         <!-- Botones de Acción -->
         <div class="formulario-producto__acciones">
-          <button type="button" class="boton boton--secundario" (click)="alReiniciar()">
+          <button
+            type="button"
+            class="boton boton--secundario"
+            [disabled]="enviando()"
+            (click)="alReiniciar()"
+          >
             {{ 'FORMULARIO_PRODUCTO.BOTONES.REINICIAR' | translate }}
           </button>
-          <button type="submit" class="boton boton--primario" [disabled]="formulario.invalid">
-            {{ 'FORMULARIO_PRODUCTO.BOTONES.ENVIAR' | translate }}
+          <button type="submit" class="boton boton--primario" [disabled]="formulario.invalid || enviando()">
+            {{ enviando() ? 'Enviando...' : ('FORMULARIO_PRODUCTO.BOTONES.ENVIAR' | translate) }}
           </button>
         </div>
       </form>
