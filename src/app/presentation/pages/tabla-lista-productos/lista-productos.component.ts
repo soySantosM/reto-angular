@@ -17,11 +17,10 @@ import {
   ErrorRepositorioProductos,
   ProductosFinancierosRepositoryImpl,
 } from '@infrastructure/repositories/productos-financieros.repository.impl';
-import { PaginaRegistroProductoComponent } from '../registrar-producto/resgitro-producto.component';
 
 @Component({
   selector: 'app-listado-productos',
-  imports: [CommonModule, PaginaRegistroProductoComponent],
+  imports: [CommonModule],
   templateUrl: './lista-productos.component.html',
   styleUrl: './lista-productos.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -41,7 +40,6 @@ export class ListadoProductosComponent implements OnInit {
   readonly opcionesCantidad: readonly number[] = [5, 10, 20];
   readonly filasEsqueleto: readonly number[] = [1, 2, 3, 4, 5];
 
-  public readonly manejarAgregar = signal<boolean>(false);
   readonly productos = signal<ProductoFinanciero[]>([]);
   readonly terminoBusqueda = signal<string>('');
   readonly cantidadPorPagina = signal<number>(5);
@@ -118,7 +116,7 @@ export class ListadoProductosComponent implements OnInit {
 
   alHacerClicAgregar(): void {
     this.menuAbiertoId.set(null);
-    this.manejarAgregar.set(true);
+    void this.router.navigate([this.rutaAgregar()]);
   }
 
   alternarMenu(idProducto: string, evento: Event): void {

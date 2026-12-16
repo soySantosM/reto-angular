@@ -46,22 +46,25 @@
   gap: 0.45rem;
 }
 
-.simbolo-marca {
+.icono-marca {
   position: relative;
   width: 24px;
   height: 24px;
   background-color: var(--amarillo-marca);
+  border-radius: 4px;
   display: inline-block;
   flex-shrink: 0;
-}
 
-.esquina-marca {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 11px;
-  height: 11px;
-  background-color: var(--azul-marca);
+  &::after {
+    content: '';
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 9px;
+    height: 9px;
+    border-top: 3px solid var(--azul-marca);
+    border-right: 3px solid var(--azul-marca);
+  }
 }
 
 .titulo-marca {

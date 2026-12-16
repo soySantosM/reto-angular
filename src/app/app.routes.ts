@@ -14,6 +14,20 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'productos/nuevo',
+    loadComponent: () =>
+      import('./presentation/pages/registrar-producto/resgitro-producto.component').then(
+        (m) => m.PaginaRegistroProductoComponent,
+      ),
+  },
+  {
+    path: 'productos/:id/editar',
+    loadComponent: () =>
+      import('./presentation/pages/registrar-producto/resgitro-producto.component').then(
+        (m) => m.PaginaRegistroProductoComponent,
+      ),
+  },
+  {
     path: '**',
     redirectTo: 'productos',
   },
