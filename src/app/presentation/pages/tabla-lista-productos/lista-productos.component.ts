@@ -1,25 +1,27 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  EventEmitter,
-  Input,
   OnInit,
-  Output,
   computed,
   inject,
+  input,
+  output,
   signal,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { FuenteDatosProductos } from '../../interfaces/lista-productos.interface';
-import { InteractorProductos } from '../../../application/interfaces/interactor-productos.interface';
-import { firstValueFrom } from 'rxjs';
-import { ProductoFinanciero } from '../../../domain/models/productoFinanciero.model';
+import { InteractorProductos } from '@application/interfaces/interactor-productos.interface';
+import { ProductoFinanciero } from '@domain/models/productoFinanciero.model';
+import {
+  ErrorRepositorioProductos,
+  ProductosFinancierosRepositoryImpl,
+} from '@infrastructure/repositories/productos-financieros.repository.impl';
+import { PaginaRegistroProductoComponent } from '../registrar-producto/resgitro-producto.component';
 
 @Component({
   selector: 'app-listado-productos',
-  standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, PaginaRegistroProductoComponent],
   templateUrl: './lista-productos.component.html',
   styleUrl: './lista-productos.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -27,17 +29,19 @@ import { ProductoFinanciero } from '../../../domain/models/productoFinanciero.mo
 export class ListadoProductosComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly interactorProductos = inject(InteractorProductos, { optional: true });
+  private readonly repositorioProductos = inject(ProductosFinancierosRepositoryImpl);
 
-  @Input() fuenteDatos?: FuenteDatosProductos;
-  @Input() productosIniciales: ProductoFinanciero[] = [];
-  @Input() rutaAgregar = '/productos/nuevo';
-  @Input() prefijoRutaEditar = '/productos';
+  public readonly fuenteDatos = input<FuenteDatosProductos | undefined>(undefined);
+  public readonly productosIniciales = input<readonly ProductoFinanciero[]>([]);
+  public readonly rutaAgregar = input<string>('/productos/nuevo');
+  public readonly prefijoRutaEditar = input<string>('/productos');
 
-  @Output() productoEliminado = new EventEmitter<string>();
+  public readonly productoEliminado = output<string>();
 
   readonly opcionesCantidad: readonly number[] = [5, 10, 20];
   readonly filasEsqueleto: readonly number[] = [1, 2, 3, 4, 5];
 
+  public readonly manejarAgregar = signal<boolean>(false);
   readonly productos = signal<ProductoFinanciero[]>([]);
   readonly terminoBusqueda = signal<string>('');
   readonly cantidadPorPagina = signal<number>(5);
@@ -76,21 +80,29 @@ export class ListadoProductosComponent implements OnInit {
     this.cargando.set(true);
     this.mensajeError.set(null);
 
-    try {
-      if (this.fuenteDatos) {
-        const resultado = await this.fuenteDatos.obtenerProductos();
-        this.productos.set(Array.isArray(resultado) ? [...resultado] : []);
-      } else if (this.interactorProductos) {
-        const resultado = await firstValueFrom(this.interactorProductos.obtenerProductos());
-        this.productos.set(Array.isArray(resultado) ? [...resultado] : []);
-      } else {
-        this.productos.set([...this.productosIniciales]);
-      }
-    } catch {
-      this.mensajeError.set('No se pudieron cargar los productos financieros. Intenta nuevamente.');
-    } finally {
-      this.cargando.set(false);
+    const fuente = this.fuenteDatos();
+    const interactor = this.interactorProductos;
+
+    const lista = await this.repositorioProductos
+      .cargarListado(
+        fuente ? async () => await fuente.obtenerProductos() : undefined,
+        interactor ? () => interactor.obtenerProductos() : undefined,
+        this.productosIniciales(),
+      )
+      .catch((error: unknown) => {
+        this.mensajeError.set(
+          error instanceof ErrorRepositorioProductos
+            ? error.message
+            : 'No se pudieron cargar los productos financieros. Intenta nuevamente.',
+        );
+        return null;
+      });
+
+    if (lista !== null) {
+      this.productos.set(lista);
     }
+
+    this.cargando.set(false);
   }
 
   alCambiarBusqueda(valor: string): void {
@@ -106,7 +118,7 @@ export class ListadoProductosComponent implements OnInit {
 
   alHacerClicAgregar(): void {
     this.menuAbiertoId.set(null);
-    void this.router.navigate([this.rutaAgregar]);
+    this.manejarAgregar.set(true);
   }
 
   alternarMenu(idProducto: string, evento: Event): void {
@@ -120,7 +132,7 @@ export class ListadoProductosComponent implements OnInit {
 
   alEditarProducto(producto: ProductoFinanciero): void {
     this.menuAbiertoId.set(null);
-    void this.router.navigate([this.prefijoRutaEditar, producto.id, 'editar'], {
+    void this.router.navigate([this.prefijoRutaEditar(), producto.id, 'editar'], {
       state: { producto },
     });
   }
@@ -142,20 +154,35 @@ export class ListadoProductosComponent implements OnInit {
     }
 
     this.mensajeError.set(null);
+    const fuente = this.fuenteDatos();
 
-    try {
-      if (this.fuenteDatos?.eliminarProducto) {
-        await this.fuenteDatos.eliminarProducto(objetivo.id);
-      }
+    const eliminado = await this.repositorioProductos
+      .eliminarProductoSeguro(
+        objetivo.id,
+        objetivo.nombre,
+        fuente?.eliminarProducto
+          ? async (id: string) => await fuente.eliminarProducto!(id)
+          : undefined,
+      )
+      .then(() => true)
+      .catch((error: unknown) => {
+        this.mensajeError.set(
+          error instanceof ErrorRepositorioProductos
+            ? error.message
+            : `No se pudo eliminar el producto "${objetivo.nombre}".`,
+        );
+        this.productoAEliminar.set(null);
+        return false;
+      });
 
-      this.productos.update((lista) => lista.filter((item) => item.id !== objetivo.id));
-      this.productoAEliminar.set(null);
-      this.mensajeExito.set(`Producto "${objetivo.nombre}" eliminado correctamente.`);
-      this.productoEliminado.emit(objetivo.id);
-    } catch {
-      this.mensajeError.set(`No se pudo eliminar el producto "${objetivo.nombre}".`);
-      this.productoAEliminar.set(null);
+    if (!eliminado) {
+      return;
     }
+
+    this.productos.update((lista) => lista.filter((item) => item.id !== objetivo.id));
+    this.productoAEliminar.set(null);
+    this.mensajeExito.set(`Producto "${objetivo.nombre}" eliminado correctamente.`);
+    this.productoEliminado.emit(objetivo.id);
   }
 
   alFallarLogo(idProducto: string): void {

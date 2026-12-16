@@ -6,3 +6,7 @@ export interface ProductoFinancieroDto {
   date_release: string;
   date_revision: string;
 }
+
+export interface RespuestaListaProductosDto {
+  data: ProductoFinancieroDto[];
+}

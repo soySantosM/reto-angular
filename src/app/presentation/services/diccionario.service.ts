@@ -1,5 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-import textosEs from '../../../../public/i18n/es.json';
+import textosEs from '@i18n/es.json';
 import { DiccionarioEs } from '../interfaces/diccionario-es.interface';
 
 @Injectable({

@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { ProductoFinancieroDto } from '../dtos/producto-financiero.dto';
-import { ProductoFinanciero } from '../../domain/models/productoFinanciero.model';
+import { ProductoFinanciero } from '@domain/models/productoFinanciero.model';
 
 @Injectable({ providedIn: 'root' })
 export class ProductoFinancieroMapper {

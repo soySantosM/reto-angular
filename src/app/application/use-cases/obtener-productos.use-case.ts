@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { RepositorioProductos } from '../../domain/contracts/repositorio-productos.contract';
-import { ProductoFinanciero } from '../../domain/models/productoFinanciero.model';
+import { RepositorioProductos } from '@domain/contracts/repositorio-productos.contract';
+import { ProductoFinanciero } from '@domain/models/productoFinanciero.model';
 
 @Injectable({ providedIn: 'root' })
 export class ObtenerProductosUseCase {
