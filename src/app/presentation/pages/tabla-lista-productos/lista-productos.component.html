@@ -1,61 +1,42 @@
 <section class="contenedor-listado" (click)="cerrarMenus()">
   <header class="encabezado-marca">
-    <div class="logo-marca" aria-label="Banco Pichincha">
+    <div class="logo-marca" [attr.aria-label]="'listadoProductos.marca.ariaLabel' | translate">
       <span class="icono-marca" aria-hidden="true"></span>
-      <span class="titulo-marca">BANCO<br />PICHINCHA</span>
+      <span class="titulo-marca"
+        >{{ 'listadoProductos.marca.linea1' | translate }}<br />{{
+          'listadoProductos.marca.linea2' | translate
+        }}</span
+      >
     </div>
   </header>
 
   <div class="contenedor-contenido">
     <div class="barra-superior">
       <label class="contenedor-busqueda" for="buscar-producto">
-        <span class="solo-lectores">Buscar producto financiero</span>
+        <span class="solo-lectores">{{
+          'listadoProductos.busqueda.etiquetaOculta' | translate
+        }}</span>
         <input
           id="buscar-producto"
           type="text"
           class="campo-busqueda"
-          placeholder="Search.."
+          [placeholder]="'listadoProductos.busqueda.marcador' | translate"
           [value]="terminoBusqueda()"
           (input)="alCambiarBusqueda($any($event.target).value)"
         />
       </label>
 
       <button type="button" class="boton boton-primario" (click)="alHacerClicAgregar()">
-        Agregar
+        {{ 'listadoProductos.botones.agregar' | translate }}
       </button>
     </div>
 
-    @if (mensajeExito(); as exito) {
-      <div class="alerta alerta-exito" role="status">
-        <span>{{ exito }}</span>
-        <button
-          type="button"
-          class="boton-cerrar-alerta"
-          aria-label="Cerrar mensaje de éxito"
-          (click)="limpiarExito()"
-        >
-          ×
-        </button>
-      </div>
-    }
-
-    @if (mensajeError(); as error) {
-      <div class="alerta alerta-error" role="alert">
-        <span>{{ error }}</span>
-        <button
-          type="button"
-          class="boton-cerrar-alerta"
-          aria-label="Cerrar mensaje de error"
-          (click)="limpiarError()"
-        >
-          ×
-        </button>
-      </div>
-    }
-
     <main class="tarjeta-listado">
       @if (cargando()) {
-        <div class="contenedor-esqueleto" aria-label="Cargando productos">
+        <div
+          class="contenedor-esqueleto"
+          [attr.aria-label]="'listadoProductos.tabla.cargandoAria' | translate"
+        >
           @for (fila of filasEsqueleto; track fila) {
             <div class="fila-esqueleto"></div>
           }
@@ -65,43 +46,53 @@
           <table class="tabla-productos">
             <thead>
               <tr>
-                <th class="columna-logo">Logo</th>
-                <th>Nombre del producto</th>
+                <th class="columna-logo">
+                  {{ 'listadoProductos.tabla.columnas.logo' | translate }}
+                </th>
+                <th>{{ 'listadoProductos.tabla.columnas.nombre' | translate }}</th>
                 <th>
                   <span class="encabezado-con-info">
-                    Descripción
+                    {{ 'listadoProductos.tabla.columnas.descripcion' | translate }}
                     <span
                       class="insignia-info"
-                      title="Descripción general del producto financiero"
-                      aria-label="Información sobre descripción"
+                      [title]="'listadoProductos.tabla.info.descripcionTitulo' | translate"
+                      [attr.aria-label]="'listadoProductos.tabla.info.descripcionAria' | translate"
                       >i</span
                     >
                   </span>
                 </th>
                 <th>
                   <span class="encabezado-con-info">
-                    Fecha de liberación
+                    {{ 'listadoProductos.tabla.columnas.fechaLiberacion' | translate }}
                     <span
                       class="insignia-info"
-                      title="Fecha en que el producto se libera a los clientes"
-                      aria-label="Información sobre fecha de liberación"
+                      [title]="'listadoProductos.tabla.info.fechaLiberacionTitulo' | translate"
+                      [attr.aria-label]="
+                        'listadoProductos.tabla.info.fechaLiberacionAria' | translate
+                      "
                       >i</span
                     >
                   </span>
                 </th>
                 <th>
                   <span class="encabezado-con-info">
-                    Fecha de reestructuración
+                    {{ 'listadoProductos.tabla.columnas.fechaReestructuracion' | translate }}
                     <span
                       class="insignia-info"
-                      title="Fecha de revisión o reestructuración de términos y condiciones"
-                      aria-label="Información sobre fecha de reestructuración"
+                      [title]="
+                        'listadoProductos.tabla.info.fechaReestructuracionTitulo' | translate
+                      "
+                      [attr.aria-label]="
+                        'listadoProductos.tabla.info.fechaReestructuracionAria' | translate
+                      "
                       >i</span
                     >
                   </span>
                 </th>
                 <th class="columna-acciones">
-                  <span class="solo-lectores">Acciones</span>
+                  <span class="solo-lectores">{{
+                    'listadoProductos.tabla.columnas.accionesOculta' | translate
+                  }}</span>
                 </th>
               </tr>
             </thead>
@@ -131,7 +122,7 @@
                       type="button"
                       class="boton-menu"
                       [attr.aria-expanded]="menuAbiertoId() === producto.id"
-                      [attr.aria-label]="'Acciones para ' + producto.nombre"
+                      [attr.aria-label]="obtenerEtiquetaAccionesProducto(producto.nombre)"
                       (click)="alternarMenu(producto.id, $event)"
                     >
                       ⋮
@@ -145,7 +136,7 @@
                           role="menuitem"
                           (click)="alEditarProducto(producto)"
                         >
-                          Editar
+                          {{ 'listadoProductos.botones.editar' | translate }}
                         </button>
                         <button
                           type="button"
@@ -153,7 +144,7 @@
                           role="menuitem"
                           (click)="abrirModalEliminar(producto)"
                         >
-                          Eliminar
+                          {{ 'listadoProductos.botones.eliminar' | translate }}
                         </button>
                       </div>
                     }
@@ -162,7 +153,7 @@
               } @empty {
                 <tr>
                   <td colspan="6" class="estado-vacio">
-                    No se encontraron productos financieros que coincidan con el criterio.
+                    {{ 'listadoProductos.tabla.estadoVacio' | translate }}
                   </td>
                 </tr>
               }
@@ -174,11 +165,14 @@
 
     <footer class="pie-listado">
       <div class="contador-resultados" data-testid="contador-resultados">
-        {{ productosVisibles().length }} Resultados
+        {{ productosVisibles().length }}
+        {{ 'listadoProductos.paginacion.resultadosSufijo' | translate }}
       </div>
 
       <label class="control-cantidad" for="selector-cantidad">
-        <span class="solo-lectores">Cantidad de registros a mostrar</span>
+        <span class="solo-lectores">{{
+          'listadoProductos.paginacion.cantidadEtiquetaOculta' | translate
+        }}</span>
         <select
           id="selector-cantidad"
           class="selector-cantidad"
@@ -203,14 +197,14 @@
     >
       <div class="tarjeta-modal" (click)="$event.stopPropagation()">
         <p id="titulo-modal-eliminar" class="mensaje-modal">
-          ¿Estás seguro de eliminar el producto {{ seleccionado.nombre }}?
+          {{ obtenerPreguntaEliminar(seleccionado.nombre) }}
         </p>
         <div class="acciones-modal">
           <button type="button" class="boton boton-secundario" (click)="cancelarEliminacion()">
-            Cancelar
+            {{ 'listadoProductos.botones.cancelar' | translate }}
           </button>
           <button type="button" class="boton boton-primario" (click)="confirmarEliminacion()">
-            Eliminar
+            {{ 'listadoProductos.botones.eliminar' | translate }}
           </button>
         </div>
       </div>

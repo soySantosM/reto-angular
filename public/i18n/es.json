@@ -1,31 +1,83 @@
 {
-  "ENCABEZADO": {
-    "TITULO_BANCO": "BANCO\nPICHINCHA"
+  "encabezado": {
+    "tituloBanco": "BANCO\nPICHINCHA"
   },
-  "FORMULARIO_PRODUCTO": {
-    "TITULO": "Formulario de Registro",
-    "ETIQUETAS": {
-      "ID": "ID",
-      "NOMBRE": "Nombre",
-      "DESCRIPCION": "Descripción",
-      "LOGO": "Logo",
-      "FECHA_LIBERACION": "Fecha Liberación",
-      "FECHA_REVISION": "Fecha Revisión"
+  "formularioProducto": {
+    "titulo": "Formulario de Registro",
+    "etiquetas": {
+      "id": "ID",
+      "nombre": "Nombre",
+      "descripcion": "Descripción",
+      "logo": "Logo",
+      "fechaLiberacion": "Fecha Liberación",
+      "fechaRevision": "Fecha Revisión"
     },
-    "MARCADORES": {
-      "NOMBRE": "Tarjeta Crédito"
+    "marcadores": {
+      "nombre": "Tarjeta Crédito"
     },
-    "BOTONES": {
-      "REINICIAR": "Reiniciar",
-      "ENVIAR": "Enviar"
+    "botones": {
+      "reiniciar": "Reiniciar",
+      "enviar": "Enviar",
+      "enviando": "Enviando..."
     },
-    "ERRORES": {
-      "ID_REQUERIDO": "ID es requerido!",
-      "ID_INVALIDO": "ID no válido!",
-      "CAMPO_REQUERIDO": "Este campo es requerido!",
-      "LONGITUD_NOMBRE": "El nombre debe tener entre 5 y 100 caracteres!",
-      "LONGITUD_DESCRIPCION": "La descripción debe tener entre 10 y 200 caracteres!",
-      "FECHA_INVALIDA": "La fecha debe ser igual o mayor a la fecha actual!"
+    "errores": {
+      "idRequerido": "ID es requerido!",
+      "idInvalido": "ID no válido!",
+      "campoRequerido": "Este campo es requerido!",
+      "longitudNombre": "El nombre debe tener entre 5 y 100 caracteres!",
+      "longitudDescripcion": "La descripción debe tener entre 10 y 200 caracteres!",
+      "fechaInvalida": "La fecha debe ser igual o mayor a la fecha actual!"
+    },
+    "mensajes": {
+      "actualizadoExito": "Producto \"{nombre}\" actualizado correctamente.",
+      "registradoExito": "Producto \"{nombre}\" registrado correctamente.",
+      "errorActualizarGenerico": "No se pudo actualizar el producto. Intenta nuevamente.",
+      "errorRegistrarGenerico": "No se pudo registrar el producto. Intenta nuevamente."
+    }
+  },
+  "listadoProductos": {
+    "marca": {
+      "ariaLabel": "Banco Pichincha",
+      "linea1": "BANCO",
+      "linea2": "PICHINCHA"
+    },
+    "busqueda": {
+      "etiquetaOculta": "Buscar producto financiero",
+      "marcador": "Search.."
+    },
+    "botones": {
+      "agregar": "Agregar",
+      "editar": "Editar",
+      "eliminar": "Eliminar",
+      "cancelar": "Cancelar"
+    },
+    "tabla": {
+      "columnas": {
+        "logo": "Logo",
+        "nombre": "Nombre del producto",
+        "descripcion": "Descripción",
+        "fechaLiberacion": "Fecha de liberación",
+        "fechaReestructuracion": "Fecha de reestructuración",
+        "accionesOculta": "Acciones"
+      },
+      "info": {
+        "descripcionTitulo": "Descripción general del producto financiero",
+        "descripcionAria": "Información sobre descripción",
+        "fechaLiberacionTitulo": "Fecha en que el producto se libera a los clientes",
+        "fechaLiberacionAria": "Información sobre fecha de liberación",
+        "fechaReestructuracionTitulo": "Fecha de revisión o reestructuración de términos y condiciones",
+        "fechaReestructuracionAria": "Información sobre fecha de reestructuración"
+      },
+      "estadoVacio": "No se encontraron productos financieros que coincidan con el criterio.",
+      "cargandoAria": "Cargando productos"
+    },
+    "paginacion": {
+      "resultadosSufijo": "Resultados",
+      "cantidadEtiquetaOculta": "Cantidad de registros a mostrar"
+    },
+    "mensajes": {
+      "accionesAria": "Acciones para {nombre}",
+      "preguntaEliminar": "¿Estás seguro de eliminar el producto {nombre}?"
     }
   }
 }

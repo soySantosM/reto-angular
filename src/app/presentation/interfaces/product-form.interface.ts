@@ -1,4 +1,9 @@
 import { WritableSignal } from '@angular/core';
+import { ProductoFinanciero } from '@domain/models/productoFinanciero.model';
+
+export interface EstadoNavegacionRegistro {
+  producto?: ProductoFinanciero;
+}
 
 export interface ValoresFormularioProducto {
   id: string;

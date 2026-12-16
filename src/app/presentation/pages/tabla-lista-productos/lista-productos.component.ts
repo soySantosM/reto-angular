@@ -14,14 +14,25 @@ import { firstValueFrom } from 'rxjs';
 import { FuenteDatosProductos } from '../../interfaces/lista-productos.interface';
 import { InteractorProductos } from '@application/interfaces/interactor-productos.interface';
 import { ProductoFinanciero } from '@domain/models/productoFinanciero.model';
+import { ProductosFinancierosRepositoryImpl } from '@infrastructure/repositories/productos-financieros.repository.impl';
+import { DiccionarioService } from '../../services/diccionario.service';
+import { TranslatePipe } from '../../utils/translate.pipe';
 import {
-  ErrorRepositorioProductos,
-  ProductosFinancierosRepositoryImpl,
-} from '@infrastructure/repositories/productos-financieros.repository.impl';
+  CANTIDAD_PAGINA_PREDETERMINADA,
+  CLAVES_MENSAJES_LISTADO,
+  CantidadPorPagina,
+  FILAS_ESQUELETO,
+  OPCIONES_CANTIDAD_PAGINA,
+  PREFIJO_RUTA_EDITAR_PREDETERMINADO,
+  RUTA_AGREGAR_PREDETERMINADA,
+  esCantidadPaginaValida,
+} from '../../constants/listado-productos.const';
+
+type EliminadorProducto = (id: string) => Promise<void>;
 
 @Component({
   selector: 'app-listado-productos',
-  imports: [CommonModule],
+  imports: [CommonModule, TranslatePipe],
   templateUrl: './lista-productos.component.html',
   styleUrl: './lista-productos.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -30,28 +41,27 @@ export class ListadoProductosComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly interactorProductos = inject(InteractorProductos, { optional: true });
   private readonly repositorioProductos = inject(ProductosFinancierosRepositoryImpl);
+  private readonly diccionarioService = inject(DiccionarioService);
 
   public readonly fuenteDatos = input<FuenteDatosProductos | undefined>(undefined);
   public readonly productosIniciales = input<readonly ProductoFinanciero[]>([]);
-  public readonly rutaAgregar = input<string>('/productos/nuevo');
-  public readonly prefijoRutaEditar = input<string>('/productos');
+  public readonly rutaAgregar = input<string>(RUTA_AGREGAR_PREDETERMINADA);
+  public readonly prefijoRutaEditar = input<string>(PREFIJO_RUTA_EDITAR_PREDETERMINADO);
 
   public readonly productoEliminado = output<string>();
 
-  readonly opcionesCantidad: readonly number[] = [5, 10, 20];
-  readonly filasEsqueleto: readonly number[] = [1, 2, 3, 4, 5];
+  public readonly opcionesCantidad: readonly CantidadPorPagina[] = OPCIONES_CANTIDAD_PAGINA;
+  public readonly filasEsqueleto: readonly number[] = FILAS_ESQUELETO;
 
-  readonly productos = signal<ProductoFinanciero[]>([]);
-  readonly terminoBusqueda = signal<string>('');
-  readonly cantidadPorPagina = signal<number>(5);
-  readonly cargando = signal<boolean>(false);
-  readonly mensajeError = signal<string | null>(null);
-  readonly mensajeExito = signal<string | null>(null);
-  readonly menuAbiertoId = signal<string | null>(null);
-  readonly productoAEliminar = signal<ProductoFinanciero | null>(null);
-  readonly logosConError = signal<Record<string, boolean>>({});
+  public readonly productos = signal<ProductoFinanciero[]>([]);
+  public readonly terminoBusqueda = signal<string>('');
+  public readonly cantidadPorPagina = signal<CantidadPorPagina>(CANTIDAD_PAGINA_PREDETERMINADA);
+  public readonly cargando = signal<boolean>(false);
+  public readonly menuAbiertoId = signal<string | null>(null);
+  public readonly productoAEliminar = signal<ProductoFinanciero | null>(null);
+  public readonly logosConError = signal<Record<string, boolean>>({});
 
-  readonly productosFiltrados = computed(() => {
+  public readonly productosFiltrados = computed<ProductoFinanciero[]>(() => {
     const consulta = this.terminoBusqueda().trim().toLowerCase();
     const lista = this.productos();
 
@@ -67,147 +77,131 @@ export class ListadoProductosComponent implements OnInit {
     );
   });
 
-  readonly productosVisibles = computed(() =>
+  public readonly productosVisibles = computed<ProductoFinanciero[]>(() =>
     this.productosFiltrados().slice(0, this.cantidadPorPagina()),
   );
 
-  ngOnInit(): void {
-    this.recuperarMensajeDeNavegacion();
+  public ngOnInit(): void {
     void this.cargarProductos();
   }
 
-  private recuperarMensajeDeNavegacion(): void {
-    const estado = history.state as { mensajeOperacion?: string } | undefined;
-    if (!estado?.mensajeOperacion) {
-      return;
-    }
-
-    this.mensajeExito.set(estado.mensajeOperacion);
-    history.replaceState({}, '');
-  }
-
-  async cargarProductos(): Promise<void> {
+  public async cargarProductos(): Promise<void> {
     this.cargando.set(true);
-    this.mensajeError.set(null);
 
     const fuente = this.fuenteDatos();
     const interactor = this.interactorProductos;
 
-    const lista = await this.repositorioProductos
-      .cargarListado(
-        fuente ? async () => await fuente.obtenerProductos() : undefined,
+    try {
+      const lista = await this.repositorioProductos.cargarListado(
+        fuente ? async () => fuente.obtenerProductos() : undefined,
         interactor ? () => interactor.obtenerProductos() : undefined,
         this.productosIniciales(),
-      )
-      .catch((error: unknown) => {
-        this.mensajeError.set(
-          error instanceof ErrorRepositorioProductos
-            ? error.message
-            : 'No se pudieron cargar los productos financieros. Intenta nuevamente.',
-        );
-        return null;
-      });
-
-    if (lista !== null) {
+      );
       this.productos.set(lista);
+    } catch {
+      /* noop */
+    } finally {
+      this.cargando.set(false);
     }
-
-    this.cargando.set(false);
   }
 
-  alCambiarBusqueda(valor: string): void {
+  public alCambiarBusqueda(valor: string): void {
     this.terminoBusqueda.set(valor);
   }
 
-  alCambiarCantidad(valor: string): void {
+  public alCambiarCantidad(valor: string): void {
     const numero = Number(valor);
-    if (this.opcionesCantidad.includes(numero)) {
+    if (esCantidadPaginaValida(numero)) {
       this.cantidadPorPagina.set(numero);
     }
   }
 
-  alHacerClicAgregar(): void {
+  public alHacerClicAgregar(): void {
     this.menuAbiertoId.set(null);
     void this.router.navigate([this.rutaAgregar()]);
   }
 
-  alternarMenu(idProducto: string, evento: Event): void {
+  public alternarMenu(idProducto: string, evento: Event): void {
     evento.stopPropagation();
     this.menuAbiertoId.update((actual) => (actual === idProducto ? null : idProducto));
   }
 
-  cerrarMenus(): void {
+  public cerrarMenus(): void {
     this.menuAbiertoId.set(null);
   }
 
-  alEditarProducto(producto: ProductoFinanciero): void {
+  public alEditarProducto(producto: ProductoFinanciero): void {
     this.menuAbiertoId.set(null);
     void this.router.navigate([this.prefijoRutaEditar(), producto.id, 'editar'], {
       state: { producto },
     });
   }
 
-  abrirModalEliminar(producto: ProductoFinanciero): void {
+  public abrirModalEliminar(producto: ProductoFinanciero): void {
     this.menuAbiertoId.set(null);
     this.productoAEliminar.set(producto);
-    this.mensajeError.set(null);
   }
 
-  cancelarEliminacion(): void {
+  public cancelarEliminacion(): void {
     this.productoAEliminar.set(null);
   }
 
-  async confirmarEliminacion(): Promise<void> {
+  public async confirmarEliminacion(): Promise<void> {
     const objetivo = this.productoAEliminar();
     if (!objetivo) {
       return;
     }
 
-    this.mensajeError.set(null);
-    const fuente = this.fuenteDatos();
-    const interactor = this.interactorProductos;
+    const eliminarDesdeFuente = this.resolverEliminadorProducto();
 
-    const eliminarDesdeFuente = fuente?.eliminarProducto
-      ? async (id: string) => await fuente.eliminarProducto!(id)
-      : interactor
-        ? async (id: string) => firstValueFrom(interactor.eliminarProducto(id))
-        : undefined;
-
-    const eliminado = await this.repositorioProductos
-      .eliminarProductoSeguro(objetivo.id, objetivo.nombre, eliminarDesdeFuente)
-      .then(() => true)
-      .catch((error: unknown) => {
-        this.mensajeError.set(
-          error instanceof ErrorRepositorioProductos
-            ? error.message
-            : `No se pudo eliminar el producto "${objetivo.nombre}".`,
-        );
-        this.productoAEliminar.set(null);
-        return false;
-      });
-
-    if (!eliminado) {
+    try {
+      await this.repositorioProductos.eliminarProductoSeguro(
+        objetivo.id,
+        objetivo.nombre,
+        eliminarDesdeFuente,
+      );
+    } catch {
+      this.productoAEliminar.set(null);
       return;
     }
 
     this.productos.update((lista) => lista.filter((item) => item.id !== objetivo.id));
     this.productoAEliminar.set(null);
-    this.mensajeExito.set(`Producto "${objetivo.nombre}" eliminado correctamente.`);
     this.productoEliminado.emit(objetivo.id);
   }
 
-  alFallarLogo(idProducto: string): void {
+  public alFallarLogo(idProducto: string): void {
     this.logosConError.update((actual) => ({
       ...actual,
       [idProducto]: true,
     }));
   }
 
-  limpiarError(): void {
-    this.mensajeError.set(null);
+  public obtenerEtiquetaAccionesProducto(nombreProducto: string): string {
+    return this.diccionarioService.obtenerTextoConParametros(CLAVES_MENSAJES_LISTADO.ACCIONES_ARIA, {
+      nombre: nombreProducto,
+    });
   }
 
-  limpiarExito(): void {
-    this.mensajeExito.set(null);
+  public obtenerPreguntaEliminar(nombreProducto: string): string {
+    return this.diccionarioService.obtenerTextoConParametros(
+      CLAVES_MENSAJES_LISTADO.PREGUNTA_ELIMINAR,
+      { nombre: nombreProducto },
+    );
+  }
+
+  private resolverEliminadorProducto(): EliminadorProducto | undefined {
+    const fuente = this.fuenteDatos();
+    const interactor = this.interactorProductos;
+
+    if (fuente?.eliminarProducto) {
+      return async (id: string) => fuente.eliminarProducto!(id);
+    }
+
+    if (interactor) {
+      return async (id: string) => firstValueFrom(interactor.eliminarProducto(id));
+    }
+
+    return undefined;
   }
 }

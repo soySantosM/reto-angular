@@ -21,4 +21,13 @@ export class DiccionarioService {
 
     return typeof resultado === 'string' ? resultado : clave;
   }
+
+  public obtenerTextoConParametros(clave: string, parametros: Readonly<Record<string, string>>): string {
+    const plantilla = this.obtenerTexto(clave);
+
+    return Object.entries(parametros).reduce(
+      (resultado, [nombreParametro, valor]) => resultado.replaceAll(`{${nombreParametro}}`, valor),
+      plantilla,
+    );
+  }
 }

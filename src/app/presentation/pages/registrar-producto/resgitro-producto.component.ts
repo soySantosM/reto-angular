@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import {
   AbstractControl,
   FormBuilder,
@@ -7,9 +7,9 @@ import {
   ValidatorFn,
   Validators,
 } from '@angular/forms';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { finalize } from 'rxjs';
+import { Observable, finalize } from 'rxjs';
 import { REGLAS_VALIDACION_PRODUCTO } from '../../constants/validacion-producto';
 
 import { DiccionarioService } from '../../services/diccionario.service';
@@ -18,6 +18,13 @@ import {
   CampoProducto,
   mensajesErrorProducto,
 } from '../../constants/mensajes-error-formulario.const';
+import {
+  CLAVES_MENSAJES_REGISTRO,
+  CLAVE_ERROR_SERVIDOR,
+  PARAMETRO_RUTA_ID,
+  RUTA_LISTADO_PRODUCTOS,
+} from '../../constants/registro-producto.const';
+import { EstadoNavegacionRegistro } from '../../interfaces/product-form.interface';
 import { InteractorProductos } from '@application/interfaces/interactor-productos.interface';
 import { ProductoFinanciero } from '@domain/models/productoFinanciero.model';
 import { ErrorRepositorioProductos } from '@infrastructure/repositories/productos-financieros.repository.impl';
@@ -35,12 +42,13 @@ export class PaginaRegistroProductoComponent {
   private readonly interactorProductos = inject(InteractorProductos);
   private readonly router = inject(Router);
   private readonly ruta = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
 
-  public readonly diccionario = this.diccionarioService.textos;
+  private readonly idEdicion: string | null = this.ruta.snapshot.paramMap.get(PARAMETRO_RUTA_ID);
+
+  public readonly enEdicion: boolean = this.idEdicion !== null;
 
   public readonly enviando = signal<boolean>(false);
-  public readonly idEdicion = signal<string | null>(this.ruta.snapshot.paramMap.get('id'));
-  public readonly enEdicion = computed<boolean>(() => this.idEdicion() !== null);
 
   public readonly formulario = this.fb.group({
     id: this.fb.control('', {
@@ -103,29 +111,10 @@ export class PaginaRegistroProductoComponent {
       });
     });
 
-    if (this.enEdicion()) {
-      const estado = history.state as { producto?: ProductoFinanciero } | undefined;
-      if (estado?.producto) {
-        this.formulario.patchValue(estado.producto);
-      }
+    if (this.enEdicion) {
+      this.precargarProductoEnEdicion();
       this.formulario.controls.id.disable();
     }
-  }
-
-  /**
-   * Retorna el diccionario de mensajes traducidos por código de error para el campo indicado.
-   */
-  public obtenerMensajesPorCampo(campo: CampoProducto): ValidationErrors {
-    const clavesPorError = mensajesErrorProducto(campo);
-    const traducidos: ValidationErrors = {};
-
-    for (const [claveError, claveTraduccion] of Object.entries(clavesPorError)) {
-      if (typeof claveTraduccion === 'string') {
-        traducidos[claveError] = this.diccionarioService.obtenerTexto(claveTraduccion);
-      }
-    }
-
-    return traducidos;
   }
 
   public tieneError(nombreControl: CampoProducto): boolean {
@@ -137,8 +126,9 @@ export class PaginaRegistroProductoComponent {
     const control = this.formulario.controls[nombreControl];
     if (!control.errors) return '';
 
-    if (typeof control.errors['servidor'] === 'string') {
-      return control.errors['servidor'];
+    const mensajeServidor = control.errors[CLAVE_ERROR_SERVIDOR];
+    if (typeof mensajeServidor === 'string') {
+      return mensajeServidor;
     }
 
     const mensajesTraducidos = this.obtenerMensajesPorCampo(nombreControl);
@@ -161,33 +151,66 @@ export class PaginaRegistroProductoComponent {
     this.enviando.set(true);
 
     const producto: ProductoFinanciero = this.formulario.getRawValue();
-    const enEdicion = this.enEdicion();
-
-    const operacion$ = enEdicion
+    const operacion$: Observable<ProductoFinanciero> = this.enEdicion
       ? this.interactorProductos.actualizarProducto(producto)
       : this.interactorProductos.crearProducto(producto);
 
-    operacion$.pipe(finalize(() => this.enviando.set(false))).subscribe({
-      next: () => {
-        const mensajeOperacion = enEdicion
-          ? `Producto "${producto.nombre}" actualizado correctamente.`
-          : `Producto "${producto.nombre}" registrado correctamente.`;
-        void this.router.navigate(['/productos'], { state: { mensajeOperacion } });
-      },
-      error: (error: unknown) => {
-        const mensaje =
-          error instanceof ErrorRepositorioProductos
-            ? error.message
-            : `No se pudo ${enEdicion ? 'actualizar' : 'registrar'} el producto. Intenta nuevamente.`;
+    operacion$
+      .pipe(
+        finalize(() => this.enviando.set(false)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: () => this.alGuardarConExito(producto),
+        error: (error: unknown) => this.alFallarGuardado(error),
+      });
+  }
 
-        const controlObjetivo = enEdicion
-          ? this.formulario.controls.nombre
-          : this.formulario.controls.id;
+  private precargarProductoEnEdicion(): void {
+    const estado = history.state as EstadoNavegacionRegistro | null;
+    if (estado?.producto) {
+      this.formulario.patchValue(estado.producto);
+    }
+  }
 
-        controlObjetivo.setErrors({ ...controlObjetivo.errors, servidor: mensaje });
-        controlObjetivo.markAsTouched();
-      },
-    });
+  private alGuardarConExito(producto: ProductoFinanciero): void {
+    const mensajeOperacion = this.diccionarioService.obtenerTextoConParametros(
+      this.enEdicion
+        ? CLAVES_MENSAJES_REGISTRO.ACTUALIZADO_EXITO
+        : CLAVES_MENSAJES_REGISTRO.REGISTRADO_EXITO,
+      { nombre: producto.nombre },
+    );
+
+    void this.router.navigate([RUTA_LISTADO_PRODUCTOS], { state: { mensajeOperacion } });
+  }
+
+  private alFallarGuardado(error: unknown): void {
+    const mensajeGenerico = this.diccionarioService.obtenerTexto(
+      this.enEdicion
+        ? CLAVES_MENSAJES_REGISTRO.ERROR_ACTUALIZAR_GENERICO
+        : CLAVES_MENSAJES_REGISTRO.ERROR_REGISTRAR_GENERICO,
+    );
+    const mensaje = error instanceof ErrorRepositorioProductos ? error.message : mensajeGenerico;
+
+    const controlObjetivo = this.enEdicion
+      ? this.formulario.controls.nombre
+      : this.formulario.controls.id;
+
+    controlObjetivo.setErrors({ ...controlObjetivo.errors, [CLAVE_ERROR_SERVIDOR]: mensaje });
+    controlObjetivo.markAsTouched();
+  }
+
+  private obtenerMensajesPorCampo(campo: CampoProducto): ValidationErrors {
+    const clavesPorError = mensajesErrorProducto(campo);
+    const traducidos: ValidationErrors = {};
+
+    for (const [claveError, claveTraduccion] of Object.entries(clavesPorError)) {
+      if (typeof claveTraduccion === 'string') {
+        traducidos[claveError] = this.diccionarioService.obtenerTexto(claveTraduccion);
+      }
+    }
+
+    return traducidos;
   }
 
   private validadorFechaHoyOFutura(): ValidatorFn {

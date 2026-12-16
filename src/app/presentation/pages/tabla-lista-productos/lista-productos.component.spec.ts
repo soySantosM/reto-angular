@@ -86,7 +86,6 @@ describe('ListadoProductosComponent', () => {
       );
       expect(component.productos()).toEqual(productos);
       expect(component.cargando()).toBe(false);
-      expect(component.mensajeError()).toBeNull();
     });
 
     it('debe envolver la fuenteDatos cuando está definida', async () => {
@@ -102,25 +101,12 @@ describe('ListadoProductosComponent', () => {
       expect(obtenerProductos).toHaveBeenCalled();
     });
 
-    it('debe mostrar el mensaje de error del repositorio cuando falla la carga', async () => {
-      repositorioMock.cargarListado.mockRejectedValueOnce(
-        new ErrorRepositorioProductos('Error personalizado de carga'),
-      );
-
-      await inicializarConProductosCargados();
-
-      expect(component.mensajeError()).toBe('Error personalizado de carga');
-      expect(component.cargando()).toBe(false);
-    });
-
-    it('debe mostrar un mensaje genérico cuando la carga falla por un error desconocido', async () => {
+    it('debe dejar de cargar aunque la carga falle', async () => {
       repositorioMock.cargarListado.mockRejectedValueOnce(new Error('boom'));
 
       await inicializarConProductosCargados();
 
-      expect(component.mensajeError()).toBe(
-        'No se pudieron cargar los productos financieros. Intenta nuevamente.',
-      );
+      expect(component.cargando()).toBe(false);
     });
   });
 
@@ -229,13 +215,10 @@ describe('ListadoProductosComponent', () => {
   });
 
   describe('eliminación de productos', () => {
-    it('debe abrir el modal de eliminación y limpiar el error previo', () => {
-      component.mensajeError.set('error previo');
-
+    it('debe abrir el modal de eliminación', () => {
       component.abrirModalEliminar(productos[0]);
 
       expect(component.productoAEliminar()).toEqual(productos[0]);
-      expect(component.mensajeError()).toBeNull();
     });
 
     it('debe cancelar la eliminación', () => {
@@ -265,9 +248,6 @@ describe('ListadoProductosComponent', () => {
       );
       expect(component.productos()).toEqual([productos[1]]);
       expect(component.productoAEliminar()).toBeNull();
-      expect(component.mensajeExito()).toBe(
-        `Producto "${productos[0].nombre}" eliminado correctamente.`,
-      );
       expect(idsEmitidos).toEqual([productos[0].id]);
     });
 
@@ -287,7 +267,7 @@ describe('ListadoProductosComponent', () => {
       expect(eliminarProducto).toHaveBeenCalledWith(productos[0].id);
     });
 
-    it('debe mostrar el mensaje de error del repositorio si la eliminación falla', async () => {
+    it('debe cerrar el modal y conservar los productos si la eliminación falla', async () => {
       await inicializarConProductosCargados();
       repositorioMock.eliminarProductoSeguro.mockRejectedValueOnce(
         new ErrorRepositorioProductos('No se pudo eliminar'),
@@ -296,40 +276,15 @@ describe('ListadoProductosComponent', () => {
       component.productoAEliminar.set(productos[0]);
       await component.confirmarEliminacion();
 
-      expect(component.mensajeError()).toBe('No se pudo eliminar');
       expect(component.productoAEliminar()).toBeNull();
       expect(component.productos()).toEqual(productos);
     });
-
-    it('debe mostrar un mensaje genérico si la eliminación falla por un error desconocido', async () => {
-      await inicializarConProductosCargados();
-      repositorioMock.eliminarProductoSeguro.mockRejectedValueOnce(new Error('boom'));
-
-      component.productoAEliminar.set(productos[0]);
-      await component.confirmarEliminacion();
-
-      expect(component.mensajeError()).toBe(
-        `No se pudo eliminar el producto "${productos[0].nombre}".`,
-      );
-    });
   });
 
-  describe('estado de logos y mensajes', () => {
+  describe('estado de logos', () => {
     it('debe marcar el logo con error cuando falla la carga de la imagen', () => {
       component.alFallarLogo(productos[0].id);
       expect(component.logosConError()).toEqual({ [productos[0].id]: true });
-    });
-
-    it('debe limpiar el mensaje de error', () => {
-      component.mensajeError.set('algo falló');
-      component.limpiarError();
-      expect(component.mensajeError()).toBeNull();
-    });
-
-    it('debe limpiar el mensaje de éxito', () => {
-      component.mensajeExito.set('éxito');
-      component.limpiarExito();
-      expect(component.mensajeExito()).toBeNull();
     });
   });
 
@@ -436,7 +391,6 @@ describe('ListadoProductosComponent', () => {
       fixture.detectChanges();
 
       expect(fixture.nativeElement.querySelector('.fondo-modal')).toBeFalsy();
-      expect(fixture.nativeElement.querySelector('.alerta-exito')).toBeTruthy();
     });
 
     it('debe cancelar la eliminación desde el modal sin eliminar el producto', async () => {
@@ -459,22 +413,6 @@ describe('ListadoProductosComponent', () => {
 
       expect(fixture.nativeElement.querySelector('.fondo-modal')).toBeFalsy();
       expect(repositorioMock.eliminarProductoSeguro).not.toHaveBeenCalled();
-    });
-
-    it('debe mostrar y cerrar la alerta de error', async () => {
-      repositorioMock.cargarListado.mockRejectedValueOnce(new Error('boom'));
-
-      await inicializarConProductosCargados();
-
-      expect(fixture.nativeElement.querySelector('.alerta-error')).toBeTruthy();
-
-      const botonCerrar: HTMLButtonElement = fixture.nativeElement.querySelector(
-        '.alerta-error .boton-cerrar-alerta',
-      );
-      botonCerrar.click();
-      fixture.detectChanges();
-
-      expect(fixture.nativeElement.querySelector('.alerta-error')).toBeFalsy();
     });
   });
 });

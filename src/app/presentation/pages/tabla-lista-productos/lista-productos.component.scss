@@ -16,11 +16,6 @@
   --fondo-boton-cancelar: #eef2f6;
   --fondo-boton-cancelar-hover: #e2e8f0;
   --texto-peligro: #b91c1c;
-  --fondo-peligro: #fef2f2;
-  --borde-peligro: #fecaca;
-  --texto-exito: #166534;
-  --fondo-exito: #f0fdf4;
-  --borde-exito: #bbf7d0;
 }
 
 .contenedor-listado {
@@ -140,37 +135,6 @@
   &:hover {
     background-color: var(--fondo-boton-cancelar-hover);
   }
-}
-
-.alerta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.7rem 1rem;
-  border-radius: 4px;
-  margin-bottom: 1rem;
-  font-size: 0.85rem;
-}
-
-.alerta-error {
-  background-color: var(--fondo-peligro);
-  color: var(--texto-peligro);
-  border: 1px solid var(--borde-peligro);
-}
-
-.alerta-exito {
-  background-color: var(--fondo-exito);
-  color: var(--texto-exito);
-  border: 1px solid var(--borde-exito);
-}
-
-.boton-cerrar-alerta {
-  background: transparent;
-  border: none;
-  color: inherit;
-  font-size: 1.1rem;
-  cursor: pointer;
 }
 
 .tarjeta-listado {

@@ -1,31 +1,83 @@
 export interface DiccionarioEs {
-  ENCABEZADO: {
-    TITULO_BANCO: string;
+  encabezado: {
+    tituloBanco: string;
   };
-  FORMULARIO_PRODUCTO: {
-    TITULO: string;
-    ETIQUETAS: {
-      ID: string;
-      NOMBRE: string;
-      DESCRIPCION: string;
-      LOGO: string;
-      FECHA_LIBERACION: string;
-      FECHA_REVISION: string;
+  formularioProducto: {
+    titulo: string;
+    etiquetas: {
+      id: string;
+      nombre: string;
+      descripcion: string;
+      logo: string;
+      fechaLiberacion: string;
+      fechaRevision: string;
     };
-    MARCADORES: {
-      NOMBRE: string;
+    marcadores: {
+      nombre: string;
     };
-    BOTONES: {
-      REINICIAR: string;
-      ENVIAR: string;
+    botones: {
+      reiniciar: string;
+      enviar: string;
+      enviando: string;
     };
-    ERRORES: {
-      ID_REQUERIDO: string;
-      ID_INVALIDO: string;
-      CAMPO_REQUERIDO: string;
-      LONGITUD_NOMBRE: string;
-      LONGITUD_DESCRIPCION: string;
-      FECHA_INVALIDA: string;
+    errores: {
+      idRequerido: string;
+      idInvalido: string;
+      campoRequerido: string;
+      longitudNombre: string;
+      longitudDescripcion: string;
+      fechaInvalida: string;
+    };
+    mensajes: {
+      actualizadoExito: string;
+      registradoExito: string;
+      errorActualizarGenerico: string;
+      errorRegistrarGenerico: string;
+    };
+  };
+  listadoProductos: {
+    marca: {
+      ariaLabel: string;
+      linea1: string;
+      linea2: string;
+    };
+    busqueda: {
+      etiquetaOculta: string;
+      marcador: string;
+    };
+    botones: {
+      agregar: string;
+      editar: string;
+      eliminar: string;
+      cancelar: string;
+    };
+    tabla: {
+      columnas: {
+        logo: string;
+        nombre: string;
+        descripcion: string;
+        fechaLiberacion: string;
+        fechaReestructuracion: string;
+        accionesOculta: string;
+      };
+      info: {
+        descripcionTitulo: string;
+        descripcionAria: string;
+        fechaLiberacionTitulo: string;
+        fechaLiberacionAria: string;
+        fechaReestructuracionTitulo: string;
+        fechaReestructuracionAria: string;
+      };
+      estadoVacio: string;
+      cargandoAria: string;
+    };
+    paginacion: {
+      resultadosSufijo: string;
+      cantidadEtiquetaOculta: string;
+    };
+    mensajes: {
+      accionesAria: string;
+      preguntaEliminar: string;
     };
   };
 }
